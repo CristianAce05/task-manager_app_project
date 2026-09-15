@@ -1,8 +1,56 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { getTasks, createTask, updateTask, deleteTask } from '../api/tasks'
+
+const EASE = [0.16, 1, 0.3, 1]
+
+function useCountUp(target, duration = 700) {
+  const [value, setValue] = useState(target)
+  const prevRef = useRef(target)
+
+  useEffect(() => {
+    const from = prevRef.current
+    const to = target
+    if (from === to) return undefined
+    let start
+    let raf
+    function tick(ts) {
+      if (!start) start = ts
+      const progress = Math.min((ts - start) / duration, 1)
+      const eased = 1 - (1 - progress) ** 3
+      setValue(Math.round(from + (to - from) * eased))
+      if (progress < 1) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        prevRef.current = to
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+
+  return value
+}
+
+function StatTile({ label, value, color, index }) {
+  const animated = useCountUp(value)
+  return (
+    <motion.div
+      className="card"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: EASE, delay: index * 0.06 }}
+    >
+      <div style={{ fontSize: 34, fontWeight: 800, color, lineHeight: 1, fontFamily: 'var(--font-display)' }}>
+        {animated}
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>{label}</div>
+    </motion.div>
+  )
+}
 
 const EMPTY_FORM = { title: '', description: '', status: 'pending', due_date: '' }
 
@@ -147,6 +195,13 @@ function Dashboard() {
               onClick={() => setStatusFilter(f.key)}
               className={`sidebar-link ${statusFilter === f.key ? 'active' : ''}`}
             >
+              {statusFilter === f.key && (
+                <motion.div
+                  layoutId="sidebar-active-pill"
+                  className="sidebar-active-pill"
+                  transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                />
+              )}
               <NavIcon name={f.icon} />
               {f.label}
             </button>
@@ -169,7 +224,15 @@ function Dashboard() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <h1 style={{ fontSize: 28, fontWeight: 800 }}>Overview</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h1 style={{ fontSize: 28, fontWeight: 800 }}>Overview</h1>
+              <span
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--completed)', textTransform: 'uppercase', letterSpacing: '0.05em' }}
+              >
+                <span className="live-dot" style={{ color: 'var(--completed)' }} />
+                Live
+              </span>
+            </div>
             <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontFamily: 'var(--font-body)' }}>
               &ldquo;{quote}&rdquo;
             </p>
@@ -192,10 +255,7 @@ function Dashboard() {
             { label: 'In Progress', value: inProgressCount, color: 'var(--progress)' },
             { label: 'Completed', value: completedCount, color: 'var(--completed)' },
           ].map((stat, i) => (
-            <div key={stat.label} className="card anim-fade-up" style={{ animationDelay: `${i * 0.06}s` }}>
-              <div style={{ fontSize: 34, fontWeight: 800, color: stat.color, lineHeight: 1, fontFamily: 'var(--font-display)' }}>{stat.value}</div>
-              <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}>{stat.label}</div>
-            </div>
+            <StatTile key={stat.label} label={stat.label} value={stat.value} color={stat.color} index={i} />
           ))}
 
           {/* Donut chart — wide tile */}
@@ -221,15 +281,21 @@ function Dashboard() {
                     <text x="80" y="86" textAnchor="middle" fontSize="13" fill="var(--muted)">No data</text>
                   ) : (
                     <>
-                      <circle cx="80" cy="80" r="60" fill="none" stroke="var(--completed)" strokeWidth="20"
-                        strokeDasharray={`${completedLen} ${circumference}`} strokeDashoffset={completedOffset}
-                        strokeLinecap="butt" transform="rotate(-90 80 80)" />
-                      <circle cx="80" cy="80" r="60" fill="none" stroke="var(--progress)" strokeWidth="20"
-                        strokeDasharray={`${inProgressLen} ${circumference}`} strokeDashoffset={inProgressOffset}
-                        strokeLinecap="butt" transform="rotate(-90 80 80)" />
-                      <circle cx="80" cy="80" r="60" fill="none" stroke="var(--pending)" strokeWidth="20"
-                        strokeDasharray={`${pendingLen} ${circumference}`} strokeDashoffset={pendingOffset}
-                        strokeLinecap="butt" transform="rotate(-90 80 80)" />
+                      <motion.circle cx="80" cy="80" r="60" fill="none" stroke="var(--completed)" strokeWidth="20"
+                        strokeDashoffset={completedOffset} strokeLinecap="butt" transform="rotate(-90 80 80)"
+                        initial={{ strokeDasharray: `0 ${circumference}` }}
+                        animate={{ strokeDasharray: `${completedLen} ${circumference}` }}
+                        transition={{ duration: 0.8, ease: EASE }} />
+                      <motion.circle cx="80" cy="80" r="60" fill="none" stroke="var(--progress)" strokeWidth="20"
+                        strokeDashoffset={inProgressOffset} strokeLinecap="butt" transform="rotate(-90 80 80)"
+                        initial={{ strokeDasharray: `0 ${circumference}` }}
+                        animate={{ strokeDasharray: `${inProgressLen} ${circumference}` }}
+                        transition={{ duration: 0.8, ease: EASE, delay: 0.08 }} />
+                      <motion.circle cx="80" cy="80" r="60" fill="none" stroke="var(--pending)" strokeWidth="20"
+                        strokeDashoffset={pendingOffset} strokeLinecap="butt" transform="rotate(-90 80 80)"
+                        initial={{ strokeDasharray: `0 ${circumference}` }}
+                        animate={{ strokeDasharray: `${pendingLen} ${circumference}` }}
+                        transition={{ duration: 0.8, ease: EASE, delay: 0.16 }} />
                       <text x="80" y="76" textAnchor="middle" fontSize="26" fontWeight="bold" fill="var(--ink)">{total}</text>
                       <text x="80" y="94" textAnchor="middle" fontSize="12" fill="var(--muted)">tasks</text>
                     </>
@@ -379,30 +445,37 @@ function Dashboard() {
           )
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14 }}>
-            {filteredTasks.map((task, index) => (
-              <div
-                key={task.id}
-                className="card card-interactive anim-fade-in"
-                style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12,
-                  animationDelay: `${index * 0.05}s`,
-                  borderLeft: `4px solid ${STATUS_DOT_VAR[task.status] || 'var(--border)'}`,
-                }}
-              >
-                <div style={{ flex: 1 }}>
-                  <strong style={{ fontSize: 15 }}>{task.title}</strong>
-                  {task.description && <p style={{ margin: '5px 0', fontSize: 13, color: 'var(--muted)' }}>{task.description}</p>}
-                  <div style={{ marginTop: 8, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <span className={`badge ${STATUS_BADGE_CLASS[task.status] || ''}`}>{STATUS_LABEL[task.status] || task.status}</span>
-                    {task.due_date && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Due {task.due_date.slice(0, 10)}</span>}
+            <AnimatePresence mode="popLayout">
+              {filteredTasks.map((task) => (
+                <motion.div
+                  key={task.id}
+                  layout
+                  initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.18 } }}
+                  transition={{ duration: 0.3, ease: EASE }}
+                  whileHover={{ y: -4 }}
+                  className="card"
+                  style={{
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12,
+                    borderLeft: `4px solid ${STATUS_DOT_VAR[task.status] || 'var(--border)'}`,
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <strong style={{ fontSize: 15 }}>{task.title}</strong>
+                    {task.description && <p style={{ margin: '5px 0', fontSize: 13, color: 'var(--muted)' }}>{task.description}</p>}
+                    <div style={{ marginTop: 8, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <span className={`badge ${STATUS_BADGE_CLASS[task.status] || ''}`}>{STATUS_LABEL[task.status] || task.status}</span>
+                      {task.due_date && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Due {task.due_date.slice(0, 10)}</span>}
+                    </div>
                   </div>
-                </div>
-                <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                  <button onClick={() => handleEdit(task)} className="btn btn-outline btn-sm">Edit</button>
-                  <button onClick={() => handleDelete(task.id)} className="btn btn-danger btn-sm">Delete</button>
-                </div>
-              </div>
-            ))}
+                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    <button onClick={() => handleEdit(task)} className="btn btn-outline btn-sm">Edit</button>
+                    <button onClick={() => handleDelete(task.id)} className="btn btn-danger btn-sm">Delete</button>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </main>

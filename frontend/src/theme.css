@@ -204,6 +204,7 @@ h1, h2, h3, h4 {
 }
 
 .sidebar-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -218,10 +219,14 @@ h1, h2, h3, h4 {
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
 }
-.sidebar-link:hover { background: var(--surface-alt); color: var(--ink); }
-.sidebar-link.active { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.sidebar-link:hover { color: var(--ink); }
+.sidebar-link.active { color: var(--primary); }
+.sidebar-link > * {
+  position: relative;
+  z-index: 1;
+}
 
 .main-area {
   flex: 1;
@@ -321,10 +326,30 @@ h1, h2, h3, h4 {
   from { opacity: 0; transform: scale(0.92); }
   to   { opacity: 1; transform: scale(1); }
 }
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  50%      { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent); }
+}
 
 .anim-fade-up { animation: fadeSlideUp 0.5s ease-out both; }
 .anim-fade-in { animation: fadeSlideIn 0.4s ease-out both; }
 .anim-pop { animation: popIn 0.3s ease-out both; }
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulseDot 2s ease-out infinite;
+}
+
+.sidebar-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  z-index: 0;
+}
 
 .card-interactive { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
 .card-interactive:hover {

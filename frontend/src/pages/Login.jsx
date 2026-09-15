@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { login as loginRequest } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
+
+const EASE = [0.16, 1, 0.3, 1]
 
 const DEMO_EMAIL = 'demo@taskmanager.app'
 const DEMO_PASSWORD = 'DemoPass2026!'
@@ -80,16 +83,35 @@ function Login() {
             animation: 'floatGlow 14s ease-in-out infinite reverse',
           }}
         />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', top: '40%', left: '55%',
+            width: 180, height: 180, borderRadius: '50%',
+            background: '#fff', filter: 'blur(100px)', opacity: 0.12,
+            animation: 'floatGlow 9s ease-in-out infinite',
+          }}
+        />
 
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 10 }}
+        >
           <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
             <circle cx="16" cy="16" r="14" stroke="#fff" strokeWidth="2.5" />
             <polyline points="9,16 14,21 23,11" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 800 }}>TaskManager</span>
-        </div>
+        </motion.div>
 
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 380 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
+          style={{ position: 'relative', zIndex: 1, maxWidth: 380 }}
+        >
           <h1 style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginBottom: 16 }}>
             Organize the work that actually matters.
           </h1>
@@ -97,7 +119,7 @@ function Login() {
             Track tasks, deadlines, and progress in one place — built for
             teams who'd rather ship than manage spreadsheets.
           </p>
-        </div>
+        </motion.div>
 
         <p style={{ position: 'relative', zIndex: 1, fontSize: 13, opacity: 0.6, fontFamily: 'var(--font-body)' }}>
           © 2026 TaskManager
@@ -125,20 +147,36 @@ function Login() {
           {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
         </button>
 
-        <div className="anim-fade-up" style={{ maxWidth: 380, width: '100%' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE, delay: 0.15 }}
+          style={{ maxWidth: 380, width: '100%' }}
+        >
           <h2 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>Welcome back</h2>
           <p style={{ margin: '0 0 24px', fontSize: 15, color: 'var(--muted)', fontFamily: 'var(--font-body)' }}>
             Sign in to keep your work moving.
           </p>
 
-          <button
+          <motion.button
             type="button"
             onClick={handleTryDemo}
             disabled={demoLoading}
             className="btn btn-accent btn-block"
+            whileHover={demoLoading ? undefined : { scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
+            whileTap={demoLoading ? undefined : { scale: 0.98 }}
           >
-            {demoLoading ? 'Loading demo…' : 'Try the Demo — no signup needed'}
-          </button>
+            {demoLoading ? (
+              <motion.span
+                animate={{ opacity: [1, 0.4, 1] }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                Loading demo…
+              </motion.span>
+            ) : (
+              'Try the Demo — no signup needed'
+            )}
+          </motion.button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
@@ -163,10 +201,23 @@ function Login() {
               required
               className="field"
             />
-            {error && <p style={{ color: 'var(--danger)', margin: 0, fontSize: 14 }}>{error}</p>}
-            <button type="submit" className="btn btn-primary btn-block">
+            {error && (
+              <motion.p
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ color: 'var(--danger)', margin: 0, fontSize: 14 }}
+              >
+                {error}
+              </motion.p>
+            )}
+            <motion.button
+              type="submit"
+              className="btn btn-primary btn-block"
+              whileHover={{ scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
+              whileTap={{ scale: 0.98 }}
+            >
               Log In
-            </button>
+            </motion.button>
           </form>
 
           <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14, color: 'var(--muted)' }}>
@@ -175,7 +226,7 @@ function Login() {
               Register
             </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
 
       <style>{`
