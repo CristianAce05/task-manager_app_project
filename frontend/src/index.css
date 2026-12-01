@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --color-pending: var(--pending);
+    --color-progress: var(--progress);
+    --color-completed: var(--completed);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* iOS-system-color palette: light mode (systemGroupedBackground) */
+    --background: #F2F2F7;
+    --foreground: #000000;
+    --card: #FFFFFF;
+    --card-foreground: #000000;
+    --popover: #FFFFFF;
+    --popover-foreground: #000000;
+    --primary: #0062CC;
+    --primary-foreground: #FFFFFF;
+    --secondary: #E5E5EA;
+    --secondary-foreground: #000000;
+    --muted: #E5E5EA;
+    --muted-foreground: #6C6C70;
+    --accent: #0062CC;
+    --accent-foreground: #FFFFFF;
+    --destructive: #D70015;
+    --border: #D1D1D6;
+    --input: #D1D1D6;
+    --ring: #0062CC;
+    --radius: 0.875rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #000000;
+    --sidebar-primary: #0062CC;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #E5E5EA;
+    --sidebar-accent-foreground: #000000;
+    --sidebar-border: #D1D1D6;
+    --sidebar-ring: #0062CC;
+
+    /* task-status system colors (separate from the --primary accent),
+       darkened just enough from Apple's raw systemOrange/Indigo/Green to
+       clear 4.5:1 text contrast on a white card (verified with hig_checker.py) */
+    --pending: #A35D00;
+    --progress: #4A47C4;
+    --completed: #15803D;
+}
+
+.dark {
+    /* iOS-system-color palette: dark mode (true-black OLED grouped background) */
+    --background: #000000;
+    --foreground: #FFFFFF;
+    --card: #1C1C1E;
+    --card-foreground: #FFFFFF;
+    --popover: #1C1C1E;
+    --popover-foreground: #FFFFFF;
+    --primary: #0068D6;
+    --primary-foreground: #FFFFFF;
+    --secondary: #2C2C2E;
+    --secondary-foreground: #FFFFFF;
+    --muted: #2C2C2E;
+    --muted-foreground: #98989D;
+    --accent: #0068D6;
+    --accent-foreground: #FFFFFF;
+    --destructive: #FF453A;
+    --border: #38383A;
+    --input: #38383A;
+    --ring: #0068D6;
+    --sidebar: #1C1C1E;
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: #0068D6;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #2C2C2E;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #38383A;
+    --sidebar-ring: #0068D6;
+
+    /* brightened just enough from raw systemIndigo to clear 4.5:1 on the dark card */
+    --pending: #FF9F0A;
+    --progress: #7A78FF;
+    --completed: #30D158;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
