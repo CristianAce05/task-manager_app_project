@@ -35,7 +35,7 @@ function useCountUp(target, duration = 700) {
   return value
 }
 
-function StatTile({ label, value, color, index }) {
+function StatTile({ label, value, color, icon, index }) {
   const animated = useCountUp(value)
   return (
     <motion.div
@@ -44,6 +44,12 @@ function StatTile({ label, value, color, index }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: EASE, delay: index * 0.06 }}
     >
+      <div
+        className="stat-icon-chip"
+        style={{ background: color ? `color-mix(in srgb, ${color} 16%, transparent)` : 'var(--surface-alt)', color }}
+      >
+        <NavIcon name={icon} />
+      </div>
       <div style={{ fontSize: 34, fontWeight: 800, color, lineHeight: 1, fontFamily: 'var(--font-display)' }}>
         {animated}
       </div>
@@ -250,12 +256,12 @@ function Dashboard() {
         {/* Bento grid */}
         <div className="bento-grid" style={{ marginBottom: 28 }}>
           {[
-            { label: 'Total Tasks', value: tasks.length, color: 'var(--primary)' },
-            { label: 'Pending', value: pendingCount, color: 'var(--pending)' },
-            { label: 'In Progress', value: inProgressCount, color: 'var(--progress)' },
-            { label: 'Completed', value: completedCount, color: 'var(--completed)' },
+            { label: 'Total Tasks', value: tasks.length, color: 'var(--primary)', icon: 'grid' },
+            { label: 'Pending', value: pendingCount, color: 'var(--pending)', icon: 'clock' },
+            { label: 'In Progress', value: inProgressCount, color: 'var(--progress)', icon: 'bolt' },
+            { label: 'Completed', value: completedCount, color: 'var(--completed)', icon: 'check' },
           ].map((stat, i) => (
-            <StatTile key={stat.label} label={stat.label} value={stat.value} color={stat.color} index={i} />
+            <StatTile key={stat.label} label={stat.label} value={stat.value} color={stat.color} icon={stat.icon} index={i} />
           ))}
 
           {/* Donut chart — wide tile */}
@@ -306,8 +312,13 @@ function Dashboard() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {legend.map(item => (
                       <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 10, height: 10, borderRadius: '50%', background: item.color, flexShrink: 0 }} />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <span
+                            className="legend-pill"
+                            style={{ background: `color-mix(in srgb, ${item.color} 16%, transparent)` }}
+                          >
+                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: item.color }} />
+                          </span>
                           <span style={{ fontSize: 13 }}>{item.label}</span>
                         </div>
                         <span style={{ fontSize: 13, fontWeight: 700, color: item.color }}>{item.count}</span>
