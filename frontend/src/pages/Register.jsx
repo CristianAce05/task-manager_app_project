@@ -1,41 +1,23 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { register as registerRequest } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
+
+const EASE = [0.16, 1, 0.3, 1]
 
 function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const { token } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
   useEffect(() => {
     if (token) { navigate('/dashboard'); return }
   }, [token, navigate])
-
-  useEffect(() => {
-    const style = document.createElement('style')
-    style.id = 'register-animations'
-    style.textContent = `
-      @keyframes gradientShift {
-        0%   { background-position: 0% 50%; }
-        50%  { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-      }
-      @keyframes fadeSlideUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-    `
-    if (!document.getElementById('register-animations')) {
-      document.head.appendChild(style)
-    }
-    return () => {
-      const existing = document.getElementById('register-animations')
-      if (existing) existing.remove()
-    }
-  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -48,113 +30,166 @@ function Register() {
     }
   }
 
-  const inputStyle = {
-    width: '100%',
-    padding: '14px',
-    borderRadius: 8,
-    border: '1px solid #e2e8f0',
-    fontSize: 15,
-    outline: 'none',
-    boxSizing: 'border-box',
-  }
-
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(-45deg, #667eea, #764ba2, #f64f59, #667eea)',
-      backgroundSize: '400% 400%',
-      animation: 'gradientShift 8s ease infinite',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '24px',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-      {/* Background blobs */}
-      <div style={{
-        position: 'absolute',
-        top: '-60px',
-        left: '-60px',
-        width: 300,
-        height: 300,
-        borderRadius: '50%',
-        background: '#764ba2',
-        filter: 'blur(80px)',
-        opacity: 0.3,
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '-60px',
-        right: '-60px',
-        width: 300,
-        height: 300,
-        borderRadius: '50%',
-        background: '#667eea',
-        filter: 'blur(80px)',
-        opacity: 0.3,
-        pointerEvents: 'none',
-      }} />
+    <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--bg)' }}>
+      {/* Brand panel — hidden on narrow screens */}
+      <div
+        className="login-brand-panel"
+        style={{
+          flex: '1 1 45%',
+          background: 'linear-gradient(155deg, var(--primary), #2a1a4a 65%)',
+          position: 'relative',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '48px 56px',
+          color: '#fff',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', top: '-80px', right: '-60px',
+            width: 320, height: 320, borderRadius: '50%',
+            background: 'var(--accent)', filter: 'blur(90px)', opacity: 0.45,
+            animation: 'floatGlow 11s ease-in-out infinite',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', bottom: '-100px', left: '-40px',
+            width: 260, height: 260, borderRadius: '50%',
+            background: 'var(--gold)', filter: 'blur(90px)', opacity: 0.3,
+            animation: 'floatGlow 14s ease-in-out infinite reverse',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', top: '40%', left: '55%',
+            width: 180, height: 180, borderRadius: '50%',
+            background: '#fff', filter: 'blur(100px)', opacity: 0.12,
+            animation: 'floatGlow 9s ease-in-out infinite',
+          }}
+        />
 
-      <div style={{
-        background: '#fff',
-        borderRadius: 16,
-        boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
-        padding: '40px',
-        maxWidth: 420,
-        width: '100%',
-        position: 'relative',
-        animation: 'fadeSlideUp 0.6s ease-out both',
-      }}>
-        <h2 style={{ margin: '0 0 4px', fontSize: 28, fontWeight: 800, color: '#1a202c' }}>
-          Create Account
-        </h2>
-        <p style={{ margin: '0 0 28px', fontSize: 15, color: '#718096' }}>
-          Start managing your tasks today
-        </p>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-            style={inputStyle}
-          />
-          {error && <p style={{ color: '#e53e3e', margin: 0, fontSize: 14 }}>{error}</p>}
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              padding: '14px',
-              borderRadius: 8,
-              border: 'none',
-              background: 'linear-gradient(135deg, #667eea, #764ba2)',
-              color: '#fff',
-              fontSize: 16,
-              fontWeight: 'bold',
-              cursor: 'pointer',
-            }}
-          >
-            Register
-          </button>
-        </form>
-        <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14, color: '#718096' }}>
-          Already have an account?{' '}
-          <Link to="/" style={{ color: '#667eea', fontWeight: 600, textDecoration: 'none' }}>
-            Log in
-          </Link>
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 10 }}
+        >
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="#fff" strokeWidth="2.5" />
+            <polyline points="9,16 14,21 23,11" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 800 }}>TaskManager</span>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
+          style={{ position: 'relative', zIndex: 1, maxWidth: 380 }}
+        >
+          <h1 style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginBottom: 16 }}>
+            Start shipping instead of scheduling.
+          </h1>
+          <p style={{ fontSize: 16, opacity: 0.85, lineHeight: 1.6, fontFamily: 'var(--font-body)' }}>
+            Create an account to track your own tasks, deadlines, and
+            progress — or skip this and try the live demo instead.
+          </p>
+        </motion.div>
+
+        <p style={{ position: 'relative', zIndex: 1, fontSize: 13, opacity: 0.6, fontFamily: 'var(--font-body)' }}>
+          © 2026 TaskManager
         </p>
       </div>
+
+      {/* Form panel */}
+      <div
+        style={{
+          flex: '1 1 55%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+          position: 'relative',
+        }}
+      >
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="btn btn-ghost btn-sm"
+          style={{ position: 'absolute', top: 24, right: 24 }}
+          aria-label="Toggle dark mode"
+        >
+          {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+        </button>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE, delay: 0.15 }}
+          style={{ maxWidth: 380, width: '100%' }}
+        >
+          <h2 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6 }}>Create account</h2>
+          <p style={{ margin: '0 0 24px', fontSize: 15, color: 'var(--muted)', fontFamily: 'var(--font-body)' }}>
+            Start managing your tasks today.
+          </p>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              className="field"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              className="field"
+            />
+            {error && (
+              <motion.p
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ color: 'var(--danger)', margin: 0, fontSize: 14 }}
+              >
+                {error}
+              </motion.p>
+            )}
+            <motion.button
+              type="submit"
+              className="btn btn-primary btn-block"
+              whileHover={{ scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
+              whileTap={{ scale: 0.98 }}
+            >
+              Register
+            </motion.button>
+          </form>
+
+          <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14, color: 'var(--muted)' }}>
+            Already have an account?{' '}
+            <Link to="/" style={{ color: 'var(--primary)', fontWeight: 700, textDecoration: 'none' }}>
+              Log in
+            </Link>
+          </p>
+        </motion.div>
+      </div>
+
+      <style>{`
+        @media (max-width: 860px) {
+          .login-brand-panel { display: none !important; }
+        }
+      `}</style>
     </div>
   )
 }
