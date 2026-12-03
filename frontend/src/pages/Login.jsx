@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { login as loginRequest } from '../api/auth'
+import { getTasks, createTask, deleteTask } from '../api/tasks'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 
@@ -9,6 +10,22 @@ const EASE = [0.16, 1, 0.3, 1]
 
 const DEMO_EMAIL = 'demo@taskmanager.app'
 const DEMO_PASSWORD = 'DemoPass2026!'
+
+function isoDaysFromNow(offset) {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return d.toISOString().slice(0, 10)
+}
+
+function buildDemoSeedTasks() {
+  return [
+    { title: 'Design landing page mockups', description: 'Explore three visual directions before picking one to build', status: 'completed', due_date: isoDaysFromNow(-4) },
+    { title: 'Set up CI pipeline', description: 'Lint, test, and build on every push to main', status: 'completed', due_date: isoDaysFromNow(-2) },
+    { title: 'Implement search and filtering', description: 'Debounced title search plus status filter chips', status: 'in_progress', due_date: isoDaysFromNow(2) },
+    { title: 'Write API documentation', description: 'Cover auth, tasks, and error response shapes', status: 'pending', due_date: isoDaysFromNow(5) },
+    { title: 'Fix dark mode contrast issues', description: 'Muted text fails AA against the card surface', status: 'pending', due_date: isoDaysFromNow(1) },
+  ]
+}
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -40,7 +57,20 @@ function Login() {
     setDemoLoading(true)
     try {
       const res = await loginRequest(DEMO_EMAIL, DEMO_PASSWORD)
-      login(res.data.token)
+      const demoToken = res.data.token
+
+      // Reset the shared demo account to a clean, known state before every
+      // visit — otherwise it accumulates whoever's test tasks piled up.
+      try {
+        const existing = await getTasks(demoToken)
+        await Promise.all(existing.data.tasks.map(t => deleteTask(demoToken, t.id)))
+        await Promise.all(buildDemoSeedTasks().map(t => createTask(demoToken, t)))
+      } catch {
+        // Best-effort reset — if it fails, the demo still logs in with
+        // whatever state the account was already in rather than blocking.
+      }
+
+      login(demoToken)
       navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.error || 'Demo login failed. Please try again.')
