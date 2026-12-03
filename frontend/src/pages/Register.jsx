@@ -11,6 +11,7 @@ function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const { token } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
@@ -22,11 +23,13 @@ function Register() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    setSubmitting(true)
     try {
       await registerRequest(email, password)
       navigate('/')
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.')
+      setSubmitting(false)
     }
   }
 
@@ -147,6 +150,7 @@ function Register() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
+              disabled={submitting}
               className="field"
             />
             <input
@@ -155,6 +159,7 @@ function Register() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
+              disabled={submitting}
               className="field"
             />
             {error && (
@@ -168,11 +173,12 @@ function Register() {
             )}
             <motion.button
               type="submit"
+              disabled={submitting}
               className="btn btn-primary btn-block"
-              whileHover={{ scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={submitting ? undefined : { scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
+              whileTap={submitting ? undefined : { scale: 0.98 }}
             >
-              Register
+              {submitting ? 'Creating account…' : 'Register'}
             </motion.button>
           </form>
 

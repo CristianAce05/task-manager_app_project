@@ -99,11 +99,14 @@ function Dashboard() {
   const navigate = useNavigate()
 
   const [tasks, setTasks] = useState([])
+  const [tasksLoaded, setTasksLoaded] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [submitting, setSubmitting] = useState(false)
+  const [deletingIds, setDeletingIds] = useState(() => new Set())
 
   const [quote] = useState(() => QUOTES[Math.floor(Math.random() * QUOTES.length)])
 
@@ -113,6 +116,8 @@ function Dashboard() {
       setTasks(res.data.tasks)
     } catch {
       setError('Failed to load tasks.')
+    } finally {
+      setTasksLoaded(true)
     }
   }, [token])
 
@@ -139,6 +144,7 @@ function Dashboard() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    setSubmitting(true)
     try {
       if (editingId) {
         const res = await updateTask(token, editingId, form)
@@ -151,16 +157,25 @@ function Dashboard() {
       setForm(EMPTY_FORM)
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to save task.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
   async function handleDelete(id) {
     setError('')
+    setDeletingIds(prev => new Set(prev).add(id))
     try {
       await deleteTask(token, id)
       setTasks(prev => prev.filter(t => t.id !== id))
     } catch {
       setError('Failed to delete task.')
+    } finally {
+      setDeletingIds(prev => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
     }
   }
 
@@ -438,14 +453,21 @@ function Dashboard() {
             </select>
             <input type="date" value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} className="field" />
             <div style={{ display: 'flex', gap: 8 }}>
-              <button type="submit" className="btn btn-accent">{editingId ? 'Update' : 'Add'}</button>
+              <button type="submit" disabled={submitting} className="btn btn-accent">
+                {submitting ? 'Saving…' : (editingId ? 'Update' : 'Add')}
+              </button>
               {editingId && <button type="button" onClick={handleCancelEdit} className="btn btn-ghost">Cancel</button>}
             </div>
           </form>
         </div>
 
         {/* Task list */}
-        {filteredTasks.length === 0 ? (
+        {!tasksLoaded ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '48px 0', color: 'var(--muted)' }}>
+            <span className="spinner" aria-hidden="true" />
+            Loading tasks…
+          </div>
+        ) : filteredTasks.length === 0 ? (
           tasks.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 0' }}>
               <p style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700 }}>No tasks yet</p>
@@ -481,8 +503,10 @@ function Dashboard() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                    <button onClick={() => handleEdit(task)} className="btn btn-outline btn-sm">Edit</button>
-                    <button onClick={() => handleDelete(task.id)} className="btn btn-danger btn-sm">Delete</button>
+                    <button onClick={() => handleEdit(task)} disabled={deletingIds.has(task.id)} className="btn btn-outline btn-sm">Edit</button>
+                    <button onClick={() => handleDelete(task.id)} disabled={deletingIds.has(task.id)} className="btn btn-danger btn-sm">
+                      {deletingIds.has(task.id) ? '…' : 'Delete'}
+                    </button>
                   </div>
                 </motion.div>
               ))}

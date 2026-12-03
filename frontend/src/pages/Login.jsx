@@ -32,6 +32,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [demoLoading, setDemoLoading] = useState(false)
+  const [loginLoading, setLoginLoading] = useState(false)
   const { login, token } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
@@ -43,12 +44,14 @@ function Login() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    setLoginLoading(true)
     try {
       const res = await loginRequest(email, password)
       login(res.data.token)
       navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please try again.')
+      setLoginLoading(false)
     }
   }
 
@@ -191,7 +194,7 @@ function Login() {
           <motion.button
             type="button"
             onClick={handleTryDemo}
-            disabled={demoLoading}
+            disabled={demoLoading || loginLoading}
             className="btn btn-accent btn-block"
             whileHover={demoLoading ? undefined : { scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
             whileTap={demoLoading ? undefined : { scale: 0.98 }}
@@ -221,6 +224,7 @@ function Login() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
+              disabled={loginLoading}
               className="field"
             />
             <input
@@ -229,6 +233,7 @@ function Login() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
+              disabled={loginLoading}
               className="field"
             />
             {error && (
@@ -242,11 +247,12 @@ function Login() {
             )}
             <motion.button
               type="submit"
+              disabled={loginLoading || demoLoading}
               className="btn btn-primary btn-block"
-              whileHover={{ scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={loginLoading ? undefined : { scale: 1.015, boxShadow: '0 10px 24px var(--shadow)' }}
+              whileTap={loginLoading ? undefined : { scale: 0.98 }}
             >
-              Log In
+              {loginLoading ? 'Logging in…' : 'Log In'}
             </motion.button>
           </form>
 
